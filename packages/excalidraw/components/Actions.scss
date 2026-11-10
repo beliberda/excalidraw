@@ -216,6 +216,7 @@
   // variables in css/styles.scss) — this island replaces that panel on
   // narrow viewports and must shift down together with it.
   margin-top: var(--excalidraw-canvas-top-inset);
+  margin-bottom: var(--excalidraw-canvas-bottom-inset, 0px);
 }
 
 .mobile-shape-actions {
@@ -224,6 +225,7 @@
   flex-direction: row;
   justify-content: space-between;
   width: 100%;
+  max-width: calc(100vw - 24px);
   background: transparent;
   border-radius: var(--border-radius-lg);
   box-shadow: none;

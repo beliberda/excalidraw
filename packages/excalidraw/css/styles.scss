@@ -38,6 +38,12 @@
   // counterpart (`.compact-shape-actions-island`, see LayerUI.tsx) shift
   // down together instead of starting under the host's own header.
   --excalidraw-canvas-top-inset: 0px;
+
+  // blabla fork: vertical space a host app reserves below the canvas (e.g.
+  // its own bottom toolbar overlaying the bottom of `.excalidraw`).
+  // Defaults to 0; when set, `.App-bottom-bar` (which holds `MobileShapeActions`)
+  // shifts upward so properties don't collide with the host's bottom bar.
+  --excalidraw-canvas-bottom-inset: 0px;
 }
 
 body.excalidraw-cursor-resize,
@@ -332,7 +338,7 @@ body.excalidraw-cursor-resize * {
     // account for margins
     width: calc(100% - 28px);
     max-width: 450px;
-    bottom: 0;
+    bottom: var(--excalidraw-canvas-bottom-inset, 0px);
     left: 50%;
     transform: translateX(-50%);
     --bar-padding: calc(4 * var(--space-factor));

@@ -49,11 +49,12 @@ export const PropertiesPopover = React.forwardRef<
           ref={ref}
           className={clsx("focus-visible-none", className)}
           data-prevent-outside-click
-          side={isMobilePortrait ? "bottom" : "right"}
+          side={isMobilePortrait ? "top" : "right"}
           align={isMobilePortrait ? "center" : "start"}
           alignOffset={-16}
-          sideOffset={20}
+          sideOffset={14}
           collisionBoundary={container ?? undefined}
+          collisionPadding={12}
           style={{
             zIndex: "var(--zIndex-ui-styles-popup)",
             marginLeft:
@@ -84,7 +85,14 @@ export const PropertiesPopover = React.forwardRef<
             onClose();
           }}
         >
-          <Island padding={3} style={style}>
+          <Island
+            padding={3}
+            style={{
+              maxHeight: "calc(100vh - 120px)",
+              overflowY: "auto",
+              ...style,
+            }}
+          >
             {children}
           </Island>
           <Popover.Arrow
