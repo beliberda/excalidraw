@@ -161,7 +161,7 @@ export const MobileMenu = ({
         <div
           className="App-bottom-bar"
           style={{
-            marginBottom: `calc(${SCROLLBAR_WIDTH + SCROLLBAR_MARGIN}px + var(--excalidraw-canvas-bottom-inset, 0px))`,
+            marginBottom: `calc(${SCROLLBAR_WIDTH + SCROLLBAR_MARGIN}px + var(--excalidraw-canvas-bottom-inset, 0px) + var(--sab, 0px))`,
           }}
           data-viewport-ui="bottom"
         >

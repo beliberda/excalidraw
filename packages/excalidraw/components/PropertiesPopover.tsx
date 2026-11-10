@@ -88,7 +88,7 @@ export const PropertiesPopover = React.forwardRef<
           <Island
             padding={3}
             style={{
-              maxHeight: "calc(100vh - 120px)",
+              maxHeight: "calc(100dvh - 120px - var(--sat, 0px) - var(--sab, 0px))",
               overflowY: "auto",
               ...style,
             }}

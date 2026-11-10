@@ -226,6 +226,7 @@
   justify-content: space-between;
   width: 100%;
   max-width: calc(100vw - 24px);
+  max-width: calc(100dvw - 24px - var(--sal, 0px) - var(--sar, 0px));
   background: transparent;
   border-radius: var(--border-radius-lg);
   box-shadow: none;
