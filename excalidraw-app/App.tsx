@@ -148,6 +148,7 @@ import "./index.scss";
 
 import { ExcalidrawPlusPromoBanner } from "./components/ExcalidrawPlusPromoBanner";
 import { AppSidebar } from "./components/AppSidebar";
+import { MaterialSplitLayout } from "./materials/MaterialSplitLayout";
 
 import type { CollabAPI } from "./collab/Collab";
 
@@ -947,6 +948,7 @@ const ExcalidrawWrapper = () => {
   };
 
   return (
+    <MaterialSplitLayout>
     <div
       style={{ height: "100%" }}
       className={clsx("excalidraw-app", {
@@ -1307,6 +1309,7 @@ const ExcalidrawWrapper = () => {
         )}
       </Excalidraw>
     </div>
+    </MaterialSplitLayout>
   );
 };
 

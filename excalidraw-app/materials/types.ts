@@ -1,0 +1,31 @@
+export type MaterialType =
+  | "pdf"
+  | "video"
+  | "audio"
+  | "html"
+  | "image"
+  | "file";
+
+export interface MaterialItem {
+  id: string;
+  type: MaterialType;
+  /** URL for link-based materials, or an object URL / API URL for uploaded files */
+  source: string;
+  title: string;
+  /** fractional index string used for ordering; see fractionalIndex.ts */
+  order: string;
+  /** pdf/video/audio are always sync-capable; html depends on postMessage capability check */
+  supportsSync: boolean;
+}
+
+export interface MaterialFeed {
+  items: MaterialItem[];
+  globalSyncEnabled: boolean;
+}
+
+export interface PerUserViewState {
+  currentMaterialId: string | null;
+  currentPage: number;
+  currentTime: number;
+  syncFollowing: boolean;
+}
