@@ -1,8 +1,13 @@
 import { useEffect, useRef } from "react";
 
-import { useAtomValue, useSetAtom } from "../app-jotai";
+import { useAtom, useAtomValue, useSetAtom } from "../app-jotai";
 
-import { materialFeedAtom, perUserViewStateAtom } from "./materialsAtoms";
+import {
+  incomingSyncStateAtom,
+  localPlaybackStateAtom,
+  materialFeedAtom,
+  perUserViewStateAtom,
+} from "./materialsAtoms";
 import {
   broadcastHtmlCapability,
   materialsSocketAtom,
@@ -29,6 +34,8 @@ export const HtmlMaterialViewer = ({
   const feed = useAtomValue(materialFeedAtom);
   const view = useAtomValue(perUserViewStateAtom);
   const conn = useAtomValue(materialsSocketAtom);
+  const [, setPlayback] = useAtom(localPlaybackStateAtom);
+  const incoming = useAtomValue(incomingSyncStateAtom);
 
   useEffect(() => {
     const iframe = iframeRef.current;
@@ -59,6 +66,9 @@ export const HtmlMaterialViewer = ({
       }
       if (event.data?.type === `${MESSAGE_PREFIX}pong`) {
         reportCapability(true);
+      } else if (event.data?.type === `${MESSAGE_PREFIX}state`) {
+        // Leader side: relay the page's own reported state into the heartbeat.
+        setPlayback((p) => ({ ...p, customState: event.data.payload }));
       }
     };
     window.addEventListener("message", onMessage);
@@ -82,24 +92,29 @@ export const HtmlMaterialViewer = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id, item.source]);
 
-  // Follower: forward leader's broadcast scroll/custom-state to the embed,
-  // once it has confirmed it supports sync. Leader state is already applied
-  // to perUserViewStateAtom by materialsRealtime; here we just relay it in.
+  // Follower: forward the leader's broadcast custom-state to the embed via
+  // the same postMessage contract, once it has confirmed it supports sync.
   useEffect(() => {
     const iframe = iframeRef.current;
     const isFollowing =
       feed.globalSyncEnabled && view.syncFollowing && item.supportsSync;
-    if (!iframe || !isFollowing || view.currentMaterialId !== item.id) {
+    if (
+      !iframe ||
+      !isFollowing ||
+      !incoming ||
+      incoming.materialId !== item.id ||
+      incoming.customState === undefined
+    ) {
       return;
     }
     iframe.contentWindow?.postMessage(
-      { type: `${MESSAGE_PREFIX}sync`, payload: { scrollY: 0 } },
+      { type: `${MESSAGE_PREFIX}sync`, payload: incoming.customState },
       "*",
     );
   }, [
     feed.globalSyncEnabled,
     view.syncFollowing,
-    view.currentMaterialId,
+    incoming,
     item.id,
     item.supportsSync,
   ]);

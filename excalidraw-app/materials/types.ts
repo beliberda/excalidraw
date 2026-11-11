@@ -29,3 +29,19 @@ export interface PerUserViewState {
   currentTime: number;
   syncFollowing: boolean;
 }
+
+/** Live playback info for the currently open video/audio/html material. */
+export interface MediaPlaybackState {
+  time: number;
+  playing: boolean;
+  customState?: unknown;
+}
+
+/** A leader's broadcast position, as applied/relayed by a follower's viewer. */
+export interface IncomingSyncState {
+  materialId: string | null;
+  page: number;
+  time: number;
+  playing: boolean;
+  customState?: unknown;
+}

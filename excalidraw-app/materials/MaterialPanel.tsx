@@ -5,6 +5,8 @@ import { useAtom, useAtomValue, useSetAtom } from "../app-jotai";
 import {
   currentMaterialAtom,
   isAddMaterialModalOpenAtom,
+  isRoomOwnerAtom,
+  localPlaybackStateAtom,
   materialFeedAtom,
   perUserViewStateAtom,
 } from "./materialsAtoms";
@@ -30,8 +32,12 @@ export const MaterialPanel = () => {
   // Whoever flips the toggle on this client drives sync:leaderState heartbeats.
   const [isLeader, setIsLeader] = useState(false);
   const conn = useAtomValue(materialsSocketAtom);
+  const isRoomOwner = useAtomValue(isRoomOwnerAtom);
+  const playback = useAtomValue(localPlaybackStateAtom);
   const viewRef = useRef(view);
   viewRef.current = view;
+  const playbackRef = useRef(playback);
+  playbackRef.current = playback;
 
   const items = feed.items;
   const currentIndex = items.findIndex(
@@ -86,6 +92,9 @@ export const MaterialPanel = () => {
   };
 
   const handleToggleGlobalSync = () => {
+    if (!isRoomOwner) {
+      return;
+    }
     const enabling = !feed.globalSyncEnabled;
     setFeed((f) => ({ ...f, globalSyncEnabled: enabling }));
     setView((v) => ({ ...v, syncFollowing: true }));
@@ -108,7 +117,9 @@ export const MaterialPanel = () => {
       broadcastLeaderState(conn.roomId, {
         materialId: viewRef.current.currentMaterialId,
         page: viewRef.current.currentPage,
-        time: viewRef.current.currentTime,
+        time: playbackRef.current.time,
+        playing: playbackRef.current.playing,
+        customState: playbackRef.current.customState,
       });
     };
     tick();
@@ -125,11 +136,22 @@ export const MaterialPanel = () => {
         <button type="button" onClick={() => setAddModalOpen(true)}>
           + Добавить материал
         </button>
-        <button type="button" onClick={handleToggleGlobalSync}>
-          {feed.globalSyncEnabled
-            ? "Выключить синхронный просмотр"
-            : "Включить синхронный просмотр"}
-        </button>
+        {(isRoomOwner || feed.globalSyncEnabled) && (
+          <button
+            type="button"
+            onClick={handleToggleGlobalSync}
+            disabled={!isRoomOwner}
+            title={
+              isRoomOwner
+                ? undefined
+                : "Только организатор может включать синхронный просмотр"
+            }
+          >
+            {feed.globalSyncEnabled
+              ? "Выключить синхронный просмотр"
+              : "Включить синхронный просмотр"}
+          </button>
+        )}
         {feed.globalSyncEnabled && (
           <span className="material-panel__sync-badge">
             {isLeader ? "Синхронизировано (вы ведущий)" : "Синхронизировано"}

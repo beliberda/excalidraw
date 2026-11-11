@@ -1,6 +1,10 @@
 import { appJotaiStore, atom } from "../app-jotai";
 
-import { materialFeedAtom, perUserViewStateAtom } from "./materialsAtoms";
+import {
+  incomingSyncStateAtom,
+  materialFeedAtom,
+  perUserViewStateAtom,
+} from "./materialsAtoms";
 
 import type { Socket } from "socket.io-client";
 import type { MaterialFeed, MaterialItem } from "./types";
@@ -22,6 +26,8 @@ interface LeaderStatePayload {
   materialId: string | null;
   page: number;
   time: number;
+  playing: boolean;
+  customState?: unknown;
 }
 
 /** Holds the active collab socket + roomId while collaborating, set by Collab.tsx. */
@@ -91,6 +97,13 @@ export function attachMaterialsRealtime(socket: Socket, roomId: string) {
       currentPage: state.page,
       currentTime: state.time,
     }));
+    appJotaiStore.set(incomingSyncStateAtom, {
+      materialId: state.materialId,
+      page: state.page,
+      time: state.time,
+      playing: state.playing,
+      customState: state.customState,
+    });
   });
 
   socket.on(

@@ -1,6 +1,12 @@
 import { atom } from "../app-jotai";
 
-import type { MaterialFeed, MaterialItem, PerUserViewState } from "./types";
+import type {
+  IncomingSyncState,
+  MaterialFeed,
+  MaterialItem,
+  MediaPlaybackState,
+  PerUserViewState,
+} from "./types";
 
 export const materialFeedAtom = atom<MaterialFeed>({
   items: [],
@@ -26,3 +32,17 @@ export const currentMaterialAtom = atom<MaterialItem | null>((get) => {
   const view = get(perUserViewStateAtom);
   return feed.items.find((item) => item.id === view.currentMaterialId) ?? null;
 });
+
+// Reported by the currently open video/audio/html viewer when this client is
+// leading sync, so the leader heartbeat (in MaterialPanel) can broadcast it.
+export const localPlaybackStateAtom = atom<MediaPlaybackState>({
+  time: 0,
+  playing: false,
+});
+
+// Applied to the open viewer by a follower when it receives sync:leaderState.
+export const incomingSyncStateAtom = atom<IncomingSyncState | null>(null);
+
+// true only for the client that created the room (set by Collab.tsx); only
+// the organizer may toggle global sync.
+export const isRoomOwnerAtom = atom<boolean>(true);

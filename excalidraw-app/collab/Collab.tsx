@@ -94,6 +94,7 @@ import {
   detachMaterialsRealtime,
   materialsSocketAtom,
 } from "../materials/materialsRealtime";
+import { isRoomOwnerAtom } from "../materials/materialsAtoms";
 
 import { collabErrorIndicatorAtom } from "./CollabError";
 import Portal from "./Portal";
@@ -431,6 +432,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
     this.lastBroadcastedOrReceivedSceneVersion = -1;
     detachMaterialsRealtime();
     appJotaiStore.set(materialsSocketAtom, null);
+    appJotaiStore.set(isRoomOwnerAtom, true);
     this.portal.close();
     this.fileManager.reset();
     this.followedBy = new Set();
@@ -563,6 +565,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
         socket: this.portal.socket,
         roomId,
       });
+      appJotaiStore.set(isRoomOwnerAtom, !existingRoomLinkData);
       attachMaterialsRealtime(this.portal.socket, roomId);
     } catch (error: any) {
       console.error(error);

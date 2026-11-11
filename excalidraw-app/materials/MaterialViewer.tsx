@@ -1,4 +1,8 @@
 import { HtmlMaterialViewer } from "./HtmlMaterialViewer";
+import {
+  AudioMaterialViewer,
+  VideoMaterialViewer,
+} from "./MediaMaterialViewer";
 
 import type { MaterialItem } from "./types";
 
@@ -24,23 +28,9 @@ export const MaterialViewer = ({ item }: MaterialViewerProps) => {
         />
       );
     case "video":
-      return (
-        <video
-          key={item.id}
-          className="material-viewer__media"
-          src={item.source}
-          controls
-        />
-      );
+      return <VideoMaterialViewer item={item} />;
     case "audio":
-      return (
-        <audio
-          key={item.id}
-          className="material-viewer__media"
-          src={item.source}
-          controls
-        />
-      );
+      return <AudioMaterialViewer item={item} />;
     case "image":
       return (
         <img
