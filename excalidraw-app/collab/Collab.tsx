@@ -89,6 +89,12 @@ import {
 } from "../data/localStorage";
 import { resetBrowserStateVersions } from "../data/tabSync";
 
+import {
+  attachMaterialsRealtime,
+  detachMaterialsRealtime,
+  materialsSocketAtom,
+} from "../materials/materialsRealtime";
+
 import { collabErrorIndicatorAtom } from "./CollabError";
 import Portal from "./Portal";
 
@@ -423,6 +429,8 @@ class Collab extends PureComponent<CollabProps, CollabState> {
 
   private destroySocketClient = (opts?: { isUnload: boolean }) => {
     this.lastBroadcastedOrReceivedSceneVersion = -1;
+    detachMaterialsRealtime();
+    appJotaiStore.set(materialsSocketAtom, null);
     this.portal.close();
     this.fileManager.reset();
     this.followedBy = new Set();
@@ -550,6 +558,12 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       );
 
       this.portal.socket.once("connect_error", fallbackInitializationHandler);
+
+      appJotaiStore.set(materialsSocketAtom, {
+        socket: this.portal.socket,
+        roomId,
+      });
+      attachMaterialsRealtime(this.portal.socket, roomId);
     } catch (error: any) {
       console.error(error);
       this.setErrorDialog(error.message);

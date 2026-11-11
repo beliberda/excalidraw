@@ -157,6 +157,7 @@
   }
 
   &__viewer {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -174,6 +175,19 @@
 
   &__file {
     padding: 24px;
+  }
+
+  &__sync-unsupported-banner {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 6px 10px;
+    background: rgba(225, 50, 56, 0.9);
+    color: #fff;
+    border-radius: 4px;
+    font-size: 12px;
+    text-align: center;
   }
 }
 

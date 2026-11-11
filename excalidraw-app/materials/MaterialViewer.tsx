@@ -1,3 +1,5 @@
+import { HtmlMaterialViewer } from "./HtmlMaterialViewer";
+
 import type { MaterialItem } from "./types";
 
 interface MaterialViewerProps {
@@ -49,17 +51,7 @@ export const MaterialViewer = ({ item }: MaterialViewerProps) => {
         />
       );
     case "html":
-      return (
-        <iframe
-          key={item.id}
-          className="material-viewer__frame"
-          src={item.source}
-          title={item.title}
-          sandbox={IFRAME_SANDBOX}
-          referrerPolicy="no-referrer-when-downgrade"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        />
-      );
+      return <HtmlMaterialViewer item={item} sandbox={IFRAME_SANDBOX} />;
     case "file":
     default:
       return (

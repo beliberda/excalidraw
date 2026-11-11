@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAtom, useAtomValue, useSetAtom } from "../app-jotai";
 
@@ -11,6 +11,14 @@ import {
 import { generateOrderKey } from "./fractionalIndex";
 import { MaterialViewer } from "./MaterialViewer";
 import { AddMaterialModal } from "./AddMaterialModal";
+import {
+  broadcastGlobalSyncToggle,
+  broadcastLeaderState,
+  broadcastMaterialReorder,
+  materialsSocketAtom,
+} from "./materialsRealtime";
+
+const LEADER_HEARTBEAT_MS = 1500;
 
 export const MaterialPanel = () => {
   const [feed, setFeed] = useAtom(materialFeedAtom);
@@ -19,6 +27,11 @@ export const MaterialPanel = () => {
   const setAddModalOpen = useSetAtom(isAddMaterialModalOpenAtom);
   const [jumpValue, setJumpValue] = useState("");
   const [dragId, setDragId] = useState<string | null>(null);
+  // Whoever flips the toggle on this client drives sync:leaderState heartbeats.
+  const [isLeader, setIsLeader] = useState(false);
+  const conn = useAtomValue(materialsSocketAtom);
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
   const items = feed.items;
   const currentIndex = items.findIndex(
@@ -62,14 +75,49 @@ export const MaterialPanel = () => {
       const order = generateOrderKey(before, after);
       const next = [...rest];
       next.splice(overIndex, 0, { ...dragged, order });
-      return {
-        ...f,
-        items: next.sort((a, b) =>
-          a.order < b.order ? -1 : a.order > b.order ? 1 : 0,
-        ),
-      };
+      const sorted = next.sort((a, b) =>
+        a.order < b.order ? -1 : a.order > b.order ? 1 : 0,
+      );
+      if (conn) {
+        broadcastMaterialReorder(conn.roomId, sorted);
+      }
+      return { ...f, items: sorted };
     });
   };
+
+  const handleToggleGlobalSync = () => {
+    const enabling = !feed.globalSyncEnabled;
+    setFeed((f) => ({ ...f, globalSyncEnabled: enabling }));
+    setView((v) => ({ ...v, syncFollowing: true }));
+    setIsLeader(enabling);
+    if (conn) {
+      broadcastGlobalSyncToggle(conn.roomId, enabling);
+    }
+  };
+
+  const handleLeaveSyncForMe = () => {
+    setView((v) => ({ ...v, syncFollowing: false }));
+  };
+
+  // Leader heartbeat: periodically broadcast current position while sync is on.
+  useEffect(() => {
+    if (!isLeader || !feed.globalSyncEnabled || !conn) {
+      return;
+    }
+    const tick = () => {
+      broadcastLeaderState(conn.roomId, {
+        materialId: viewRef.current.currentMaterialId,
+        page: viewRef.current.currentPage,
+        time: viewRef.current.currentTime,
+      });
+    };
+    tick();
+    const interval = window.setInterval(tick, LEADER_HEARTBEAT_MS);
+    return () => window.clearInterval(interval);
+  }, [isLeader, feed.globalSyncEnabled, conn]);
+
+  const isFollowingSync =
+    feed.globalSyncEnabled && view.syncFollowing && !isLeader;
 
   return (
     <div className="material-panel">
@@ -77,8 +125,23 @@ export const MaterialPanel = () => {
         <button type="button" onClick={() => setAddModalOpen(true)}>
           + Добавить материал
         </button>
+        <button type="button" onClick={handleToggleGlobalSync}>
+          {feed.globalSyncEnabled
+            ? "Выключить синхронный просмотр"
+            : "Включить синхронный просмотр"}
+        </button>
         {feed.globalSyncEnabled && (
-          <span className="material-panel__sync-badge">Синхронизировано</span>
+          <span className="material-panel__sync-badge">
+            {isLeader ? "Синхронизировано (вы ведущий)" : "Синхронизировано"}
+          </span>
+        )}
+        {isFollowingSync && (
+          <button type="button" onClick={handleLeaveSyncForMe}>
+            Отключить синхронизацию для себя
+          </button>
+        )}
+        {feed.globalSyncEnabled && !isLeader && !view.syncFollowing && (
+          <span className="material-panel__sync-badge">Свободный просмотр</span>
         )}
       </div>
 
@@ -89,7 +152,7 @@ export const MaterialPanel = () => {
           <div className="material-panel__nav">
             <button
               type="button"
-              disabled={currentIndex <= 0}
+              disabled={currentIndex <= 0 || isFollowingSync}
               onClick={() => selectIndex(currentIndex - 1)}
             >
               ←
@@ -117,7 +180,7 @@ export const MaterialPanel = () => {
             </span>
             <button
               type="button"
-              disabled={currentIndex >= items.length - 1}
+              disabled={currentIndex >= items.length - 1 || isFollowingSync}
               onClick={() => selectIndex(currentIndex + 1)}
             >
               →
@@ -131,12 +194,12 @@ export const MaterialPanel = () => {
               value={jumpValue}
               onChange={(e) => setJumpValue(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleJump()}
-              disabled={feed.globalSyncEnabled && view.syncFollowing}
+              disabled={isFollowingSync}
             />
             <button
               type="button"
               onClick={handleJump}
-              disabled={feed.globalSyncEnabled && view.syncFollowing}
+              disabled={isFollowingSync}
             >
               Перейти
             </button>
@@ -155,7 +218,7 @@ export const MaterialPanel = () => {
                     ? " material-panel__feed-item--active"
                     : ""
                 }`}
-                onClick={() => selectIndex(index)}
+                onClick={() => !isFollowingSync && selectIndex(index)}
               >
                 <span
                   className={`material-panel__sync-indicator${

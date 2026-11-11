@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dialog } from "@excalidraw/excalidraw/components/Dialog";
 
-import { useAtom, useSetAtom } from "../app-jotai";
+import { useAtom, useAtomValue, useSetAtom } from "../app-jotai";
 
 import {
   isAddMaterialModalOpenAtom,
@@ -10,8 +10,9 @@ import {
   perUserViewStateAtom,
 } from "./materialsAtoms";
 import { generateOrderKey } from "./fractionalIndex";
+import { broadcastMaterialAdd, materialsSocketAtom } from "./materialsRealtime";
 
-import type { MaterialType } from "./types";
+import type { MaterialItem, MaterialType } from "./types";
 
 const TYPE_OPTIONS: { value: MaterialType; label: string }[] = [
   { value: "html", label: "HTML / Website" },
@@ -27,6 +28,7 @@ export const AddMaterialModal = () => {
   const setFeed = useSetAtom(materialFeedAtom);
   const setPanelOpen = useSetAtom(isMaterialPanelOpenAtom);
   const setView = useSetAtom(perUserViewStateAtom);
+  const conn = useAtomValue(materialsSocketAtom);
   const [type, setType] = useState<MaterialType>("html");
   const [source, setSource] = useState("");
   const [title, setTitle] = useState("");
@@ -49,26 +51,25 @@ export const AddMaterialModal = () => {
     const id = `material-${Date.now()}-${Math.random()
       .toString(36)
       .slice(2, 8)}`;
+    let created: MaterialItem | null = null;
     setFeed((feed) => {
       const lastOrder = feed.items[feed.items.length - 1]?.order;
       const order = generateOrderKey(lastOrder, undefined);
-      return {
-        ...feed,
-        items: [
-          ...feed.items,
-          {
-            id,
-            type,
-            source: source.trim(),
-            title: title.trim() || source.trim(),
-            order,
-            // pdf/video/audio always support sync; html capability is
-            // determined asynchronously via postMessage ping/pong once opened.
-            supportsSync: type !== "html",
-          },
-        ],
+      created = {
+        id,
+        type,
+        source: source.trim(),
+        title: title.trim() || source.trim(),
+        order,
+        // pdf/video/audio always support sync; html capability is
+        // determined asynchronously via postMessage ping/pong once opened.
+        supportsSync: type !== "html",
       };
+      return { ...feed, items: [...feed.items, created] };
     });
+    if (conn && created) {
+      broadcastMaterialAdd(conn.roomId, created);
+    }
     setView((v) => (v.currentMaterialId ? v : { ...v, currentMaterialId: id }));
     setPanelOpen(true);
     close();
