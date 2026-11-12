@@ -27,8 +27,34 @@
     flex: 0 0 6px;
     cursor: col-resize;
     background: var(--color-border, #e0e0e0);
+    touch-action: none;
+    user-select: none;
 
     &:hover {
+      background: var(--color-primary, #4a63ff);
+    }
+  }
+
+  // While dragging, iframes must not swallow pointer events and no text
+  // should get selected.
+  &--dragging {
+    cursor: col-resize;
+
+    // `*` + !important: the editor sets user-select on its own elements
+    // (e.g. `text` on some), which would beat plain inheritance.
+    &,
+    * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
+    iframe,
+    video,
+    audio {
+      pointer-events: none;
+    }
+
+    .material-split-layout__divider {
       background: var(--color-primary, #4a63ff);
     }
   }

@@ -33,7 +33,7 @@
       display: none !important;
     }
 
-    @media (max-width: 1024px), (max-width: 800px) {
+    @at-root .excalidraw[data-w-max-1024] .welcome-screen-decor-hint {
       .welcome-screen-decor {
         &--help,
         &--menu {
@@ -113,10 +113,10 @@
         }
       }
 
-      @media (max-width: 860px) {
+      @at-root .excalidraw[data-w-max-860]
+        .welcome-screen-decor-hint--menu
         .welcome-screen-decor-hint__label {
-          max-width: 160px;
-        }
+        max-width: 160px;
       }
     }
   }
@@ -259,10 +259,14 @@
     }
   }
 
-  @media (max-height: 500px), (max-width: 320px) {
+  @media (max-height: 500px) {
     .welcome-screen-center {
       display: none;
     }
+  }
+
+  &[data-w-max-320] .welcome-screen-center {
+    display: none;
   }
 
   // ---------------------------------------------------------------------------

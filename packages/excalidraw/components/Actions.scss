@@ -227,6 +227,12 @@
   width: 100%;
   max-width: calc(100vw - 24px);
   max-width: calc(100dvw - 24px - var(--sal, 0px) - var(--sar, 0px));
+  // relative to the editor, not the viewport (editor may be squeezed by a
+  // host side panel)
+  max-width: min(
+    calc(100dvw - 24px - var(--sal, 0px) - var(--sar, 0px)),
+    calc(100% - 24px)
+  );
   background: transparent;
   border-radius: var(--border-radius-lg);
   box-shadow: none;

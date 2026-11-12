@@ -430,7 +430,7 @@ body.excalidraw-cursor-resize * {
       pointer-events: var(--ui-pointerEvents);
     }
 
-    @media (min-width: 1536px) {
+    @at-root .excalidraw[data-w-min-1536] .App-menu_top {
       grid-template-columns: 1fr 1fr 1fr;
       grid-gap: 3rem;
     }
@@ -912,7 +912,9 @@ body.excalidraw-cursor-resize * {
 
   .App-toolbar--mobile {
     overflow: visible;
-    max-width: 98vw;
+    // relative to the editor, not the viewport (editor may be squeezed by a
+    // host side panel)
+    max-width: min(98vw, 98%);
 
     .ToolIcon__keybinding {
       display: none;

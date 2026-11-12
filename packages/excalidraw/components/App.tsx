@@ -466,6 +466,10 @@ import type {
 import type { RoughCanvas } from "roughjs/bin/canvas";
 import type { Action, ActionResult } from "../actions/types";
 
+// keep in sync with the `data-w-*` selectors in the editor's scss
+const EDITOR_WIDTH_MAX_BREAKPOINTS = [320, 379, 450, 860, 1024];
+const EDITOR_WIDTH_MIN_BREAKPOINTS = [1536];
+
 const AppContext = React.createContext<AppClassProperties>(null!);
 const AppPropsContext = React.createContext<AppProps>(null!);
 
@@ -3741,6 +3745,16 @@ class App extends React.Component<AppProps, AppState> {
 
     const { width: editorWidth, height: editorHeight } =
       container.getBoundingClientRect();
+
+    // container-relative breakpoints for CSS (media queries track the whole
+    // viewport, which is wrong when the editor is squeezed by a side panel).
+    // Data attributes, not classes: React owns `className` and would drop them.
+    for (const bp of EDITOR_WIDTH_MAX_BREAKPOINTS) {
+      container.toggleAttribute(`data-w-max-${bp}`, editorWidth <= bp);
+    }
+    for (const bp of EDITOR_WIDTH_MIN_BREAKPOINTS) {
+      container.toggleAttribute(`data-w-min-${bp}`, editorWidth >= bp);
+    }
 
     const storedDesktopUIMode = loadDesktopUIModePreference();
     const userAgentDescriptor = createUserAgentDescriptor(
