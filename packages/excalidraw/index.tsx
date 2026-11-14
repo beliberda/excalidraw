@@ -105,6 +105,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     onPointerDown,
     onPointerUp,
     onScrollChange,
+    onContextMenu,
     onUserFollow,
     userToFollow,
     onDuplicate,
@@ -249,6 +250,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onScrollChange={onScrollChange}
+          onContextMenu={onContextMenu}
           onUserFollow={onUserFollow}
           userToFollow={userToFollow}
           onDuplicate={onDuplicate}

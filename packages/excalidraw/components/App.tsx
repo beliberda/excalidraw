@@ -11164,6 +11164,21 @@ class App extends React.Component<AppProps, AppState> {
       // (locked ones too, for the menu to offer unlocking them)
       this.selection.select(element, { includeLocked: true });
     }
+    if (
+      this.props.onContextMenu?.({
+        clientX: pointer.clientX,
+        clientY: pointer.clientY,
+        type,
+        pointerType: pointer.pointerType,
+      })
+    ) {
+      // the host renders its own menu; drop any built-in one left open
+      if (this.state.contextMenu) {
+        this.setState({ contextMenu: null });
+      }
+      return;
+    }
+
     this.setState(
       {
         showHyperlinkPopup: false,

@@ -1065,6 +1065,18 @@ export interface ExcalidrawProps {
     pointerDownState: PointerDownState,
   ) => void;
   onScrollChange?: (scrollX: number, scrollY: number, zoom: Zoom) => void;
+  /**
+   * Called when the context menu is about to open (right-click, touch
+   * long-press, pen, or the release of a secondary-button click). The
+   * element under the pointer has already been selected. Return `true` to
+   * render the menu yourself — the built-in one is then not opened.
+   */
+  onContextMenu?: (payload: {
+    clientX: number;
+    clientY: number;
+    type: "element" | "canvas";
+    pointerType?: string;
+  }) => boolean | void;
   onUserFollow?: (payload: OnUserFollowedPayload) => void;
   children?: React.ReactNode;
   validateEmbeddable?:
