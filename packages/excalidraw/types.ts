@@ -54,6 +54,7 @@ import type {
   EphemeralIncrement,
   RenderEnvironment,
   OnDuplicateData,
+  ImageLoader,
 } from "@excalidraw/element";
 import type { GlobalPoint } from "@excalidraw/math";
 
@@ -1077,6 +1078,13 @@ export interface ExcalidrawProps {
     type: "element" | "canvas";
     pointerType?: string;
   }) => boolean | void;
+  /**
+   * Replaces how a file's `dataURL` becomes an `HTMLImageElement`. Lets the
+   * host retry or fall back to alternative sources for remote URLs. Reject
+   * only after every attempt failed — the image then shows the error
+   * placeholder until `api.retryImageLoading()` is called.
+   */
+  loadImage?: ImageLoader;
   onUserFollow?: (payload: OnUserFollowedPayload) => void;
   children?: React.ReactNode;
   validateEmbeddable?:
@@ -1478,6 +1486,8 @@ export interface ExcalidrawImperativeAPI {
   >["setElementRenderOverrides"];
   registerAction: (action: Action) => void;
   refresh: InstanceType<typeof App>["refresh"];
+  /** Re-attempts loading of images that previously failed (error placeholder). */
+  retryImageLoading: () => void;
   setToast: InstanceType<typeof App>["setToast"];
   addFiles: (data: BinaryFileData[]) => void;
   id: string;

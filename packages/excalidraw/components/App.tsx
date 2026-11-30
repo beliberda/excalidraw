@@ -820,6 +820,7 @@ class App extends React.Component<AppProps, AppState> {
         this.actionManager.registerAction(action);
       },
       refresh: this.refresh,
+      retryImageLoading: this.retryImageLoading,
       setToast: this.setToast,
       id: this.id,
       setActiveTool: this.setActiveTool,
@@ -10692,18 +10693,36 @@ class App extends React.Component<AppProps, AppState> {
       fileIds: elements.map((element) => element.fileId),
       files,
       createImage: () => this.renderEnvironment.createImage(),
+      loadImage: this.props.loadImage,
     });
 
-    if (erroredFiles.size) {
+    // a successful retry must clear the error placeholder left by a previous failure
+    const recoveredFileIds = new Set<string>();
+    for (const element of elements) {
+      if (
+        element.status === "error" &&
+        updatedFiles.has(element.fileId) &&
+        !erroredFiles.has(element.fileId)
+      ) {
+        recoveredFileIds.add(element.fileId);
+      }
+    }
+
+    if (erroredFiles.size || recoveredFileIds.size) {
       this.store.scheduleAction(CaptureUpdateAction.NEVER);
       this.scene.replaceAllElements(
         this.scene.getElementsIncludingDeleted().map((element) => {
-          if (
-            isInitializedImageElement(element) &&
-            erroredFiles.has(element.fileId)
-          ) {
+          if (!isInitializedImageElement(element)) {
+            return element;
+          }
+          if (erroredFiles.has(element.fileId)) {
             return newElementWith(element, {
               status: "error",
+            });
+          }
+          if (recoveredFileIds.has(element.fileId)) {
+            return newElementWith(element, {
+              status: "saved",
             });
           }
           return element;
@@ -10712,6 +10731,12 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     return { updatedFiles, erroredFiles };
+  };
+
+  /** re-attempts images whose previous load failed (their cache entry is
+   * dropped on failure, so they count as uncached again) */
+  private retryImageLoading = () => {
+    this.addNewImagesToImageCache();
   };
 
   /** adds new images to imageCache and re-renders if needed */

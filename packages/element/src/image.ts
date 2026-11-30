@@ -19,6 +19,14 @@ import type {
   InitializedExcalidrawImageElement,
 } from "./types";
 
+/** Host-provided image loader. Lets the app retry / fall back to alternative
+ * sources for a file whose `dataURL` is a remote URL. Must resolve with an
+ * already-loaded image and reject if every attempt failed. */
+export type ImageLoader = (
+  dataURL: DataURL,
+  createImage: () => HTMLImageElement,
+) => Promise<HTMLImageElement>;
+
 export const loadHTMLImageElement = (
   dataURL: DataURL,
   createImage: () => HTMLImageElement = () =>
@@ -43,6 +51,7 @@ export const updateImageCache = async ({
   files,
   imageCache,
   createImage,
+  loadImage,
 }: {
   fileIds: FileId[];
   files: BinaryFiles;
@@ -50,6 +59,8 @@ export const updateImageCache = async ({
   /** creates images in the owner window so cross-document scenes keep
    * runtime ownership of their HTMLImageElements */
   createImage?: () => HTMLImageElement;
+  /** overrides how a file's dataURL is turned into an HTMLImageElement */
+  loadImage?: ImageLoader;
 }) => {
   const updatedFiles = new Map<FileId, true>();
   const erroredFiles = new Map<FileId, true>();
@@ -66,10 +77,12 @@ export const updateImageCache = async ({
                 throw new Error("Only images can be added to ImageCache");
               }
 
-              const imagePromise = loadHTMLImageElement(
-                fileData.dataURL,
-                createImage,
-              );
+              const imagePromise = loadImage
+                ? loadImage(
+                    fileData.dataURL,
+                    createImage ?? (() => getRenderEnvironment().createImage()),
+                  )
+                : loadHTMLImageElement(fileData.dataURL, createImage);
               const data = {
                 image: imagePromise,
                 mimeType: fileData.mimeType,
@@ -82,6 +95,9 @@ export const updateImageCache = async ({
 
               imageCache.set(fileId, { ...data, image });
             } catch (error: any) {
+              // a rejected promise left in the cache would make the image
+              // look "already loaded" and block every later retry
+              imageCache.delete(fileId);
               erroredFiles.set(fileId, true);
             }
           })(),
