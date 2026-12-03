@@ -466,6 +466,11 @@ export interface AppState {
   currentItemStrokeStyle: ExcalidrawElement["strokeStyle"];
   currentItemRoughness: number;
   currentItemStrokeVariability: StrokeVariability;
+  /**
+   * "Draw to shape" tool: when true, the sketch is snapped to a recognized
+   * shape (rounded, fitted); when false it's kept as a raw freedraw stroke.
+   */
+  autoShapeAlignEnabled: boolean;
   currentItemOpacity: number;
   currentItemFontFamily: FontFamilyValues;
   currentItemFontSize: number;

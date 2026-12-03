@@ -44,6 +44,8 @@
     "pressure": "Pressure",
     "pressure_constant": "Constant",
     "pressure_variable": "Variable",
+    "autoShapeAlign": "Auto-align",
+    "autoShapeAlignHint": "Snap the sketch to a clean shape. When off, the stroke is kept as drawn",
     "opacity": "Opacity",
     "textAlign": "Text align",
     "edges": "Edges",

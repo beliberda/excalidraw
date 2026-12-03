@@ -141,6 +141,7 @@ export const getShapeActionPredicates = (
     // stroke / shape properties
     strokeWidth: forToolOrSelection(hasStrokeWidth),
     freedrawMode: forToolOrSelection(hasFreedrawMode),
+    autoShapeAlign: activeToolType === "autoshape",
     strokeStyle: forToolOrSelection(hasStrokeStyle),
     sloppiness: forToolOrSelection(hasRoughness),
     roundness: forToolOrSelection(canChangeRoundness),

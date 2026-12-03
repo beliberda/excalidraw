@@ -171,6 +171,8 @@ export const SelectedShapeActions = ({
 
       {predicates.freedrawMode && renderAction("changeFreedrawMode")}
 
+      {predicates.autoShapeAlign && renderAction("toggleAutoShapeAlign")}
+
       {predicates.sloppiness && <>{renderAction("changeSloppiness")}</>}
 
       {predicates.roundness && <>{renderAction("changeRoundness")}</>}
@@ -290,6 +292,8 @@ const CombinedShapeProperties = ({
                 */
                 predicates.freedrawMode && renderAction("changeFreedrawMode")
               }
+              {predicates.autoShapeAlign &&
+                renderAction("toggleAutoShapeAlign")}
               {predicates.strokeStyle && (
                 <>{renderAction("changeStrokeStyle")}</>
               )}

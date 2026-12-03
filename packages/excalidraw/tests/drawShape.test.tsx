@@ -117,6 +117,7 @@ describe("autoshape tool", () => {
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
+      h.setState({ autoShapeAlignEnabled: true });
     });
   });
 
@@ -388,6 +389,7 @@ describe("autoshape styles panel & selection (preview path)", () => {
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
+      h.setState({ autoShapeAlignEnabled: true });
     });
   });
 
@@ -525,6 +527,7 @@ describe("autoshape finalize funnel", () => {
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
+      h.setState({ autoShapeAlignEnabled: true });
     });
   });
 
@@ -594,6 +597,7 @@ describe("autoshape double-click to type", () => {
     await render(<Excalidraw handleKeyboardGlobally={true} />);
     act(() => {
       h.app.setActiveTool({ type: "autoshape" });
+      h.setState({ autoShapeAlignEnabled: true });
     });
   });
 
@@ -855,4 +859,68 @@ describe("autoshape compact toolbar placement", () => {
       ).not.toBeNull();
     },
   );
+});
+
+describe("autoshape tool with auto-align off", () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+    act(() => {
+      h.app.setActiveTool({ type: "autoshape" });
+    });
+  });
+
+  it("is off by default", () => {
+    expect(h.state.autoShapeAlignEnabled).toBe(false);
+  });
+
+  it("keeps a sketched rectangle as a raw freedraw stroke", () => {
+    const path = rectanglePath(100, 100, 200, 120);
+    sketch(path);
+
+    expect(h.elements).toHaveLength(1);
+    const [element] = h.elements;
+    expect(element.type).toBe("freedraw");
+    expect(element.roundness).toBe(null);
+    expect(element.x).toBe(path[0][0]);
+    expect(element.y).toBe(path[0][1]);
+  });
+
+  it("keeps a sketched circle as freedraw too", () => {
+    sketch(circlePath(300, 300, 80));
+
+    expect(h.elements).toHaveLength(1);
+    expect(h.elements[0].type).toBe("freedraw");
+  });
+
+  it("shows no recognized-shape preview while drawing", () => {
+    const path = rectanglePath(100, 100, 200, 120);
+    mouse.downAt(path[0][0], path[0][1]);
+    act(() => {
+      for (const [x, y] of path.slice(1)) {
+        h.app.drawShape.trail.addPointToPath(x, y);
+      }
+    });
+    mouse.moveTo(path[path.length - 2][0], path[path.length - 2][1]);
+
+    expect(h.state.newElement).toBe(null);
+    mouse.up();
+  });
+
+  it("exposes the toggle in the styles panel only for the autoshape tool", () => {
+    const predicates = (activeTool: "autoshape" | "freedraw") => {
+      act(() => {
+        h.app.setActiveTool({ type: activeTool });
+      });
+      return getShapeActionPredicates(
+        h.state,
+        getTargetElements(h.app.scene.getNonDeletedElementsMap(), h.state),
+        h.app.scene.getNonDeletedElementsMap(),
+        h.app,
+      );
+    };
+
+    expect(predicates("autoshape").autoShapeAlign).toBe(true);
+    expect(predicates("freedraw").autoShapeAlign).toBe(false);
+  });
 });

@@ -1,4 +1,5 @@
-import { randomInteger } from "@excalidraw/common";
+import { DEFAULT_STROKE_STREAMLINE, randomInteger } from "@excalidraw/common";
+import { pointFrom } from "@excalidraw/math";
 
 import {
   bindBindingElement,
@@ -9,8 +10,11 @@ import {
   isLineElement,
   LinearElementEditor,
   newArrowElement,
+  newFreeDrawElement,
   updateBoundPoint,
 } from "@excalidraw/element";
+
+import type { GlobalPoint, LocalPoint } from "@excalidraw/math";
 
 import type {
   ExcalidrawArrowElement,
@@ -215,6 +219,48 @@ export class AppDrawShape {
   };
 
   /**
+   * Auto-align off: commits the sketch untouched, as a plain freedraw stroke
+   * built from the raw trail points with the current tool defaults (no shape
+   * recognition, roundness or width adjustment).
+   */
+  private insertRawStroke = (points: GlobalPoint[]) => {
+    const { app } = this;
+    const [originX, originY] = points[0];
+
+    const frame = app.getTopLayerFrameAtSceneCoords({
+      x: originX,
+      y: originY,
+    });
+
+    const element = newFreeDrawElement({
+      type: "freedraw",
+      x: originX,
+      y: originY,
+      strokeColor: app.state.currentItemStrokeColor,
+      backgroundColor: app.state.currentItemBackgroundColor,
+      fillStyle: app.state.currentItemFillStyle,
+      strokeWidth: app.getCurrentItemStrokeWidth("freedraw"),
+      strokeStyle: app.state.currentItemStrokeStyle,
+      roughness: app.state.currentItemRoughness,
+      opacity: app.state.currentItemOpacity,
+      roundness: null,
+      simulatePressure: true,
+      strokeOptions: {
+        variability: app.state.currentItemStrokeVariability,
+        streamline: DEFAULT_STROKE_STREAMLINE,
+      },
+      locked: false,
+      frameId: frame ? frame.id : null,
+      points: points.map(([x, y]) =>
+        pointFrom<LocalPoint>(x - originX, y - originY),
+      ),
+      pressures: [],
+    });
+
+    app.insertNewElement(element);
+  };
+
+  /**
    * Commits the pending sketch, if any, and clears the trail. Invoked from
    * within `actionFinalize` — never call directly, execute `actionFinalize`
    * instead so element insertion flows into the action's returned elements.
@@ -226,6 +272,14 @@ export class AppDrawShape {
     const points = this.gestureInProgress ? this.trail.getCurrentPoints() : [];
     this.gestureInProgress = false;
     this.trail.endPath();
+
+    if (!app.state.autoShapeAlignEnabled) {
+      if (points.length >= 2) {
+        this.insertRawStroke(points);
+      }
+      this.trail.clearTrails();
+      return;
+    }
 
     // note: size gate inside recognizeShape
     if (points.length >= 3) {

@@ -771,6 +771,11 @@ export const convertToShapeHandlePointerMoveFromPointerDown = (
   if (app.state.activeTool.type === "autoshape") {
     app.drawShape.trail.addPointToPath(pointerCoords.x, pointerCoords.y);
 
+    // auto-align off: the stroke is kept as drawn, so there's no shape to preview
+    if (!app.state.autoShapeAlignEnabled) {
+      return true;
+    }
+
     const drawShapeTrailPoints = app.drawShape.trail.getCurrentPoints();
     // note: size gate inside recognizeShape
     if (drawShapeTrailPoints.length >= 3) {
