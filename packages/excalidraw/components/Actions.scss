@@ -1,8 +1,9 @@
 .zoom-actions,
 .undo-redo-buttons {
-  background-color: var(--color-surface-low);
+  background-color: var(--wb-panel-bg, var(--color-surface-low));
+  border: 1px solid var(--wb-panel-border, var(--color-surface-lowest));
   border-radius: var(--border-radius-lg);
-  box-shadow: 0 0 0 1px var(--color-surface-lowest);
+  box-shadow: none;
 }
 
 .zoom-button,

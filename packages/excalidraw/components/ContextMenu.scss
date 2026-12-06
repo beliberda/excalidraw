@@ -9,7 +9,7 @@
   .context-menu {
     position: relative;
     border-radius: 4px;
-    box-shadow: 0 3px 10px color.adjust(#000, $alpha: -0.8);
+    box-shadow: none;
     list-style: none;
     user-select: none;
     margin: 0;

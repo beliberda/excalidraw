@@ -237,12 +237,13 @@ $color-blue-8: #1971c2;
 }
 
 @mixin filledButtonOnCanvas {
-  border: none;
-  box-shadow: 0 0 0 1px var(--color-surface-lowest);
-  background-color: var(--color-surface-low);
+  // --wb-* задаёт приложение-хост (панели доски); без него — штатные цвета
+  border: 1px solid var(--wb-panel-border, var(--color-surface-lowest));
+  box-shadow: none;
+  background-color: var(--wb-panel-bg, var(--color-surface-low));
 
   &:active {
-    box-shadow: 0 0 0 1px var(--color-brand-active);
+    border-color: var(--color-brand-active);
   }
 
   @include isMobile() {
