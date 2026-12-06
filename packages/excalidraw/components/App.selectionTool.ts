@@ -38,7 +38,6 @@ import {
   isLinearElement,
   isNonDeletedElement,
   isSelectedViaGroup,
-  isStickyNoteElement,
   LinearElementEditor,
   makeNextSelectedElementIds,
   transformElements,
@@ -680,15 +679,12 @@ export class AppSelectionTool {
       });
     }
 
-    // images are proportional by default, and so is a sticky note's corner
-    // (its label's font ceiling scales with it); Shift frees them. A note's
-    // edges stay free by default — Shift constrains them like any shape.
-    const proportionalByDefault =
-      selectedElements.some((element) => isImageElement(element)) ||
-      (selectedElements.length === 1 &&
-        isStickyNoteElement(selectedElements[0]) &&
-        typeof transformHandleType === "string" &&
-        transformHandleType.length === 2);
+    // images are proportional by default; Shift frees them. Everything else —
+    // sticky notes included, corners and edges alike — is free by default and
+    // Shift constrains it (a note's label ceiling then scales with it).
+    const proportionalByDefault = selectedElements.some((element) =>
+      isImageElement(element),
+    );
 
     if (
       transformElements(

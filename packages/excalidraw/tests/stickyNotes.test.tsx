@@ -14,6 +14,9 @@ import {
   getStickyNoteLayout,
   getTransformHandles,
   getBaseFontSize,
+  getBaseFontSizeUpdate,
+  relayoutStickyNotes,
+  CaptureUpdateAction,
   resizeMultipleElements,
   resizeSingleElement,
   updateStickyNoteLayout,
@@ -978,9 +981,26 @@ describe("sticky notes", () => {
     const ceiling = (id: string) =>
       getElement<ExcalidrawTextElement>(id).baseFontSize;
 
-    it("resizes proportionally from a corner by default and scales the ceiling", () => {
+    it("resizes a corner in any direction by default, leaving the ceiling alone", () => {
       const { note, label } = setup();
       UI.resize(note, "se", [50, 0]);
+
+      let resized = getElement<ExcalidrawStickyNoteElement>(note.id);
+      expect(resized.width).toBe(DEFAULT_STICKY_NOTE_SIZE + 50);
+      expect(resized.height).toBe(DEFAULT_STICKY_NOTE_SIZE);
+      expect(ceiling(label.id)).toBe(28);
+
+      UI.resize(resized, "se", [0, 30]);
+      resized = getElement<ExcalidrawStickyNoteElement>(note.id);
+      expect(resized.width).toBe(DEFAULT_STICKY_NOTE_SIZE + 50);
+      expect(resized.height).toBe(DEFAULT_STICKY_NOTE_SIZE + 30);
+      expect(resized.baseHeight).toBe(DEFAULT_STICKY_NOTE_SIZE + 30);
+      expect(ceiling(label.id)).toBe(28);
+    });
+
+    it("resizes proportionally from a corner with Shift and scales the ceiling", () => {
+      const { note, label } = setup();
+      UI.resize(note, "se", [50, 0], { shift: true });
 
       const resized = getElement<ExcalidrawStickyNoteElement>(note.id);
       expect(resized.width).toBeGreaterThan(DEFAULT_STICKY_NOTE_SIZE);
@@ -989,16 +1009,6 @@ describe("sticky notes", () => {
       expect(ceiling(label.id)).toBeCloseTo(
         (28 * resized.width) / DEFAULT_STICKY_NOTE_SIZE,
       );
-    });
-
-    it("resizes freely from a corner with Shift, leaving the ceiling alone", () => {
-      const { note, label } = setup();
-      UI.resize(note, "se", [50, 0], { shift: true });
-
-      const resized = getElement<ExcalidrawStickyNoteElement>(note.id);
-      expect(resized.width).toBe(DEFAULT_STICKY_NOTE_SIZE + 50);
-      expect(resized.height).toBe(DEFAULT_STICKY_NOTE_SIZE);
-      expect(ceiling(label.id)).toBe(28);
     });
 
     it("resizes an edge freely by default, keeping the base height and ceiling", () => {
@@ -1021,15 +1031,13 @@ describe("sticky notes", () => {
 
       const resized = getElement<ExcalidrawStickyNoteElement>(note.id);
       const resizedLabel = getElement<ExcalidrawTextElement>(label.id);
-      // proportional: 150px past the corner on both axes → a 150 square,
-      // mirrored so its bottom-right sits on the original top-left
+      // 150px past the corner on both axes → a 150 square, mirrored so its
+      // bottom-right sits on the original top-left
       expect(resized.width).toBeCloseTo(150);
       expect(resized.height).toBeCloseTo(150);
       expect(resized.x + resized.width).toBeCloseTo(originalX);
       expect(resized.y + resized.height).toBeCloseTo(originalY);
-      expect(ceiling(label.id)).toBeCloseTo(
-        (28 * 150) / DEFAULT_STICKY_NOTE_SIZE,
-      );
+      expect(ceiling(label.id)).toBe(28);
       // the label is inside the flipped note and not mirrored
       expect(resizedLabel.angle).toBe(0);
       expect(resizedLabel.x).toBeGreaterThan(resized.x);
@@ -1056,14 +1064,12 @@ describe("sticky notes", () => {
       return hint;
     };
 
-    it("hints that a corner is proportional and Shift frees it", () => {
+    it("hints that Shift constrains a corner and an edge alike", () => {
       const { note } = setup();
-      expect(hintWhileDragging(note, "se")).toContain("resize freely");
-    });
-
-    it("hints that an edge is free and Shift constrains it", () => {
-      const { note } = setup();
-      expect(hintWhileDragging(note, "e")).toContain("constrain proportions");
+      expect(hintWhileDragging(note, "se")).toContain("constrain proportions");
+      expect(hintWhileDragging(getElement(note.id), "e")).toContain(
+        "constrain proportions",
+      );
     });
 
     it("constrains an edge with Shift and scales the ceiling", () => {
@@ -1076,6 +1082,37 @@ describe("sticky notes", () => {
       expect(ceiling(label.id)).toBeCloseTo(
         (28 * resized.width) / DEFAULT_STICKY_NOTE_SIZE,
       );
+    });
+  });
+
+  describe("host-driven font changes", () => {
+    it("keeps the label wrapped when a host sets the ceiling through the fit", () => {
+      const text = "word ".repeat(40).trim();
+      const { note, label } = createNote({ id: "note", text, fontSize: 20 });
+      API.setElements([note, label]);
+      layoutNotes(note.id);
+
+      const elements = h.elements;
+      const map = arrayToMap(elements);
+      const textEl = getElement<ExcalidrawTextElement>(label.id);
+      const next = elements.map((el) =>
+        el.id === textEl.id
+          ? { ...el, ...getBaseFontSizeUpdate(textEl, 24, map) }
+          : el,
+      );
+      act(() => {
+        h.app.syncActionResult({
+          elements: relayoutStickyNotes(next, new Set([note.id])),
+          captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+        });
+      });
+
+      const relaid = getElement<ExcalidrawTextElement>(label.id);
+      expect(
+        getBaseFontSize(relaid, h.app.scene.getNonDeletedElementsMap()),
+      ).toBe(24);
+      expect(relaid.text.includes(String.fromCharCode(10))).toBe(true);
+      expect(relaid.width).toBeLessThanOrEqual(DEFAULT_STICKY_NOTE_SIZE);
     });
   });
 

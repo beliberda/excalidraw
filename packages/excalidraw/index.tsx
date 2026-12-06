@@ -444,6 +444,15 @@ export {
 export { mergeLibraryItems, getLibraryItemsHash } from "./data/library";
 export { isLinearElement } from "@excalidraw/element";
 
+// sticky notes: host apps that change a label's text/font themselves must go
+// through the note's fit (wrap, font ceiling, height) instead of re-wrapping
+export {
+  isStickyNoteElement,
+  getBaseFontSize,
+  getBaseFontSizeUpdate,
+  relayoutStickyNotes,
+} from "@excalidraw/element";
+
 export {
   FONT_FAMILY,
   THEME,
