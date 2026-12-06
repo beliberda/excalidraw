@@ -19,6 +19,7 @@ import { measureText } from "@excalidraw/element";
 
 import {
   KEYS,
+  matchKey,
   randomInteger,
   addEventListener,
   getFontString,
@@ -288,7 +289,7 @@ export const SearchMenu = () => {
         return;
       }
 
-      if (event[KEYS.CTRL_OR_CMD] && event.key === KEYS.F) {
+      if (event[KEYS.CTRL_OR_CMD] && matchKey(event, KEYS.F)) {
         event.preventDefault();
         event.stopPropagation();
 

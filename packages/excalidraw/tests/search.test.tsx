@@ -52,6 +52,27 @@ describe("search", () => {
     expect(searchInput.matches(":focus")).toBe(true);
   });
 
+  it("should toggle search on ctrl+f with a non-latin (e.g. Russian) layout", async () => {
+    expect(h.app.state.openSidebar).toBeNull();
+
+    // Russian layout: the F key produces "а", but the physical code is KeyF
+    const event = new KeyboardEvent("keydown", {
+      key: "а",
+      code: "KeyF",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      document.dispatchEvent(event);
+    });
+
+    expect(h.app.state.openSidebar?.name).toBe(DEFAULT_SIDEBAR.name);
+    expect(h.app.state.openSidebar?.tab).toBe(CANVAS_SEARCH_TAB);
+    // the browser's native find must not open
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   it("should refocus search input with cmd+f when search sidebar is still open", async () => {
     Keyboard.withModifierKeys({ ctrl: true }, () => {
       Keyboard.keyPress(KEYS.F);

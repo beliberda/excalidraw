@@ -1,5 +1,6 @@
 import {
   KEYS,
+  matchKey,
   CANVAS_SEARCH_TAB,
   CLASSES,
   DEFAULT_SIDEBAR,
@@ -54,5 +55,5 @@ export const actionToggleSearchMenu = register({
   predicate: (element, appState, props) => {
     return props.gridModeEnabled === undefined;
   },
-  keyTest: (event) => event[KEYS.CTRL_OR_CMD] && event.key === KEYS.F,
+  keyTest: (event) => event[KEYS.CTRL_OR_CMD] && matchKey(event, KEYS.F),
 });

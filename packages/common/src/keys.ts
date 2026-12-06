@@ -23,6 +23,7 @@ export const CODES = {
   V: "KeyV",
   Z: "KeyZ",
   Y: "KeyY",
+  F: "KeyF",
   R: "KeyR",
   S: "KeyS",
 } as const;
@@ -92,6 +93,7 @@ export type Key = keyof typeof KEYS;
 export const KeyCodeMap = new Map<ValueOf<typeof KEYS>, ValueOf<typeof CODES>>([
   [KEYS.Z, CODES.Z],
   [KEYS.Y, CODES.Y],
+  [KEYS.F, CODES.F],
 ]);
 
 export const isLatinChar = (key: string) => /^[a-z]$/.test(key.toLowerCase());
